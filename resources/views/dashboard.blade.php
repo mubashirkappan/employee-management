@@ -21,16 +21,23 @@
                             name="search"
                             value="{{ request('search') }}"
                             placeholder="Search Employee name..."
-                            class="w-full sm:w-72 rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring focus:ring-blue-300">
+                            class="w-full sm:w-72 rounded dark:bg-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring focus:ring-blue-300">
+                        <select name="per_page" onchange="this.form.submit()" aria-label="Employees per page" class="rounded dark:bg-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 ps-3 pe-8 py-2 text-sm">
+                            @foreach ([5, 10, 25, 50] as $size)
+                            <option value="{{ $size }}" @selected($employees->perPage() === $size)>
+                                {{ $size }}
+                            </option>
+                            @endforeach
+                        </select>
                         <button
                             type="submit"
-                            class="px-4 py-2 rounded bg-gray-800 text-black text-sm hover:bg-gray-900 transition">
+                            class="px-4 py-2 rounded bg-gray-800 text-white text-sm hover:bg-gray-900 transition">
                             Search
                         </button>
                         @if (request('search'))
                         <a
                             href="{{ route('employee.index') }}"
-                            class="px-4 py-2 rounded border border-gray-300 text-sm text-gray-700 hover:bg-gray-50">
+                            class="px-4 py-2 rounded border border-gray-300 dark:border-gray-600 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
                             Reset
                         </a>
                         @endif
@@ -100,46 +107,46 @@
                         </table>
                     </div>
 
-                    @if ($employees instanceof \Illuminate\Pagination\AbstractPaginator && $employees->hasPages())
-                        <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm">
-                            <div class="text-gray-600 dark:text-gray-400">
-                                Page {{ $employees->currentPage() }} of {{ $employees->lastPage() }}
-                            </div>
-
-                            <div class="flex items-center gap-2">
-                                @if ($employees->onFirstPage())
-                                    <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
-                                        First
-                                    </span>
-                                    <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
-                                        Previous
-                                    </span>
-                                @else
-                                    <a href="{{ $employees->url(1) }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                        First
-                                    </a>
-                                    <a href="{{ $employees->previousPageUrl() }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                        Previous
-                                    </a>
-                                @endif
-
-                                @if ($employees->hasMorePages())
-                                    <a href="{{ $employees->nextPageUrl() }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                        Next
-                                    </a>
-                                    <a href="{{ $employees->url($employees->lastPage()) }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                        Last
-                                    </a>
-                                @else
-                                    <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
-                                        Next
-                                    </span>
-                                    <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
-                                        Last
-                                    </span>
-                                @endif
-                            </div>
+                    @if ($employees instanceof \Illuminate\Pagination\AbstractPaginator && $employees->total() > 0)
+                    <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm">
+                        <div class="text-gray-600 dark:text-gray-400">
+                            Page {{ $employees->currentPage() }} of {{ $employees->lastPage() }}
                         </div>
+
+                        <div class="flex items-center gap-2">
+                            @if ($employees->onFirstPage())
+                            <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
+                                First
+                            </span>
+                            <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
+                                Previous
+                            </span>
+                            @else
+                            <a href="{{ $employees->url(1) }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                First
+                            </a>
+                            <a href="{{ $employees->previousPageUrl() }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                Previous
+                            </a>
+                            @endif
+
+                            @if ($employees->hasMorePages())
+                            <a href="{{ $employees->nextPageUrl() }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                Next
+                            </a>
+                            <a href="{{ $employees->url($employees->lastPage()) }}" class="px-3 py-1.5 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                Last
+                            </a>
+                            @else
+                            <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
+                                Next
+                            </span>
+                            <span class="px-3 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-gray-400 cursor-not-allowed">
+                                Last
+                            </span>
+                            @endif
+                        </div>
+                    </div>
                     @endif
                 </div>
             </div>

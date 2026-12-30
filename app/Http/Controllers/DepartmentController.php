@@ -13,14 +13,19 @@ class DepartmentController extends Controller
      */
     public function index(Request $request)
     {
-        $departments = Department::query()
+        $perPage = $request->integer('per_page', 10);
+        if (! in_array($perPage, [5, 10, 25, 50], true)) {
+            $perPage = 10;
+        }
+
+        $departments = Department::query()->active()
             ->withCount('employees')
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->trim();
                 $query->where('name', 'like', "%{$search}%");
             })
             ->orderBy('name')
-            ->paginate(1)
+            ->paginate($perPage)
             ->withQueryString();
         return view('department.index', compact('departments'));
     }

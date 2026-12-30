@@ -15,11 +15,16 @@ class EmployeeController extends Controller
      */
     public function index(Request $request)
     {
+        $perPage = $request->integer('per_page', 10);
+        if (! in_array($perPage, [5, 10, 25, 50], true)) {
+            $perPage = 10;
+        }
+
         $employees = Employee::query()
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->trim();
                 $query->where('name', 'like', "%{$search}%");
-            })->with('department')->paginate(1);
+            })->with('department')->paginate($perPage)->withQueryString();
         return view('dashboard', compact('employees'));
     }
 
@@ -28,7 +33,7 @@ class EmployeeController extends Controller
      */
     public function create()
     {
-        $departments = Department::where('is_active', true)->get();
+        $departments = Department::active()->get();
         return view('employee.create', compact('departments'));
     }
 
@@ -50,7 +55,7 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee) {
 
-        $departments = Department::where('is_active', true)->get();
+        $departments = Department::active()->get();
         return view('employee.show', compact('employee', 'departments'));
     }
 
@@ -59,7 +64,7 @@ class EmployeeController extends Controller
      */
     public function edit(Employee $employee)
     {
-        $departments = Department::where('is_active', true)->get();
+        $departments = Department::active()->get();
         return view('employee.show', compact('employee', 'departments'));
     }
 
