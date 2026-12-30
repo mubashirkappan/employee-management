@@ -42,7 +42,7 @@ class EmployeeController extends Controller
             $validated['profile_picture'] = $request->file('profile_picture')->store('profiles', 'public');
         }
         Employee::create($validated);
-        return redirect()->route('dashboard')->with('success', 'Employee created successfully.');
+        return redirect()->route('employee.index')->with('success', 'Employee created successfully.');
     }
 
     /**
